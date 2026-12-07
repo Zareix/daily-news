@@ -8,7 +8,11 @@ const entries = (await getCollection('news')).sort((a, b) =>
   byDateDesc(a.data.date, b.data.date),
 );
 
-const [latest, ...previous] = entries;
+const [latest, ...allPrevious] = entries;
+
+// La home ne garde qu'une archive courte : les 7 derniers briefings précédents.
+const ARCHIVE_LIMIT = 7;
+const previous = allPrevious.slice(0, ARCHIVE_LIMIT);
 
 // Regroupement par mois pour garder l'archive lisible au fil des mois.
 const byMonth = new Map<string, typeof previous>();
