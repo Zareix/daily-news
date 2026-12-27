@@ -1,9 +1,9 @@
-# Daily News
+# Le Briefing
 
-Le briefing d'actualités quotidien, en site statique : **https://news.raphael-catarino.fr**
+Le journal d'actualités quotidien, en site statique : **https://news.raphael-catarino.fr**
 
-France · code &amp; informatique · cybersécurité · international, un briefing par jour, chaque
-info sourcée par un lien direct.
+À la Une · France · International · Code &amp; informatique · Cybersécurité, une édition chaque matin,
+chaque information sourcée par un lien direct.
 
 ## Comment ça marche
 
@@ -93,28 +93,43 @@ Le reste du site (HTML) reste en revalidation à chaque visite.
 
 ```markdown
 ---
-date: 2026-09-29
+date: "2026-12-28"
+title: "Gros titre de la Une du jour"
+leadCategory: "France"
 tlDr:
-  - "🇫🇷 Un point France."
-  - "💻 Un point code/tech."
-  - "🔒 Un point cybersécu, actionnable si possible."
-  - "🌍 Un point international."
+  - "France — Un point France."
+  - "International — Un point international."
+  - "Tech — Un point code/tech."
+  - "Cyber — Un point cybersécurité, actionnable si possible."
 tags:
   - cybersecurite
   - cve
 ---
 
-## 🇫🇷 FRANCE
+## À la Une
 
-### 🗳️ Titre de l'actu
+### Gros titre de la Une du jour
+
+![Légende courte de l'image](https://cdn.source.fr/photo.jpg)
+
+Chapô factuel en deux phrases.
+
+Second paragraphe développant le contexte et les enjeux.
+
+- **Sources** : [Le Monde](https://www.lemonde.fr/...)
+
+## France
+
+### Titre de l'actu
 
 Deux ou trois phrases maximum.
 
 - **Source** : [Le Monde](https://www.lemonde.fr/...)
 ```
 
-Le corps n'inclut **pas** de `# H1` : le titre est dérivé du frontmatter. Le `tlDr` alimente à la
-fois la carte de la page d'accueil, l'encart « En bref » et la notification Bark.
+Le corps n'inclut **pas** de `# H1` ni d'emojis. `src/lib/edition.ts` parse les sections, vignettes
+et sources (et nettoie automatiquement les anciennes archives). Le `tlDr` alimente l'encart
+« En bref » à la Une et le flux RSS.
 
 ## Commandes
 

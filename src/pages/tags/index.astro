@@ -1,12 +1,12 @@
 ---
-import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import { getAllEditions } from '../../lib/collection';
 
-const entries = await getCollection('news');
+const editions = await getAllEditions();
 
 const counts = new Map<string, number>();
-for (const entry of entries) {
-  for (const tag of entry.data.tags) {
+for (const edition of editions) {
+  for (const tag of edition.tags) {
     counts.set(tag, (counts.get(tag) ?? 0) + 1);
   }
 }
@@ -15,36 +15,40 @@ const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeComp
 const max = Math.max(1, ...counts.values());
 ---
 
-<Layout title="Tags" description="Toutes les tags des briefings quotidiens.">
-  <h1 class="text-3xl font-bold tracking-tight">Tags</h1>
-  <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
-    {tags.length} étiquette{tags.length > 1 ? 's' : ''} sur {entries.length} briefing{
-      entries.length > 1 ? 's' : ''
-    }.
-  </p>
+<Layout
+  title="Tags"
+  description="Index des thématiques couvertes par Le Briefing."
+  wide={false}
+  indexable={false}
+>
+  <header class="pb-6">
+    <h1 class="font-serif text-3xl font-normal tracking-[-0.02em] text-ink sm:text-4xl">Tags</h1>
+    <p class="mt-2 font-mono text-xs text-ink-muted tabular-nums">
+      {tags.length} {tags.length > 1 ? 'étiquettes' : 'étiquette'} sur {editions.length}{' '}
+      {editions.length > 1 ? 'numéros' : 'numéro'}
+    </p>
+  </header>
 
   {
     tags.length === 0 ? (
-      <p class="mt-8 text-sm text-slate-500 dark:text-slate-400">
-        Aucune étiquette pour l'instant.
-      </p>
+      <p class="text-sm text-ink-muted">Aucune étiquette pour le moment.</p>
     ) : (
-      <ul class="mt-8 space-y-2">
+      <ul class="divide-y divide-rule border-t border-rule">
         {tags.map(([tag, count]) => (
           <li>
             <a
               href={`/tags/${tag}/`}
-              class="group flex items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 transition-colors hover:border-accent-200 hover:bg-white dark:border-slate-800 dark:hover:border-slate-700 dark:hover:bg-slate-900/60"
+              class="group flex items-center gap-4 py-3 transition-colors duration-150"
             >
-              <span class="font-medium group-hover:text-accent-600 dark:group-hover:text-accent-400">
+              <span class="font-medium text-ink transition-colors duration-150 group-hover:text-accent">
                 #{tag}
               </span>
               <span
-                class="ml-auto h-1.5 rounded-full bg-accent-400/70"
-                style={`width: ${Math.round((count / max) * 100)}px`}
+                class="ml-auto h-1 rounded-full bg-accent/65"
+                style={`width: ${Math.max(8, Math.round((count / max) * 120))}px`}
                 aria-hidden="true"
               />
-              <span class="w-6 text-right text-xs text-slate-500 tabular-nums dark:text-slate-400">
+              <span class="w-8 text-right font-mono text-xs text-ink-muted tabular-nums">
                 {count}
               </span>
             </a>

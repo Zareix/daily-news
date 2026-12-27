@@ -1,0 +1,65 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import BriefingCard from '../../components/BriefingCard.astro';
+import { getAllEditions } from '../../lib/collection';
+import { formatMonth, formatShort, monthKey } from '../../lib/dates';
+import type { Edition } from '../../lib/edition';
+
+const editions = await getAllEditions();
+
+const byMonth = new Map<string, Edition[]>();
+for (const edition of editions) {
+  const key = monthKey(edition.date);
+  const bucket = byMonth.get(key) ?? [];
+  bucket.push(edition);
+  byMonth.set(key, bucket);
+}
+
+const oldest = editions.at(-1);
+const newest = editions[0];
+---
+
+<Layout
+  title="Archives"
+  description="Toutes les éditions du Briefing, classées par mois."
+  indexable={false}
+>
+  <header class="pb-6">
+    <h1 class="font-serif text-3xl font-normal tracking-[-0.02em] text-ink sm:text-4xl">
+      Archives
+    </h1>
+    <p class="mt-2 font-mono text-xs text-ink-muted tabular-nums">
+      {editions.length} {editions.length > 1 ? 'numéros' : 'numéro'}
+      {oldest && newest ? ` · du ${formatShort(oldest.date)} au ${formatShort(newest.date)}` : ''}
+    </p>
+  </header>
+
+  {
+    byMonth.size === 0 ? (
+      <p class="text-sm text-ink-muted">Aucune édition archivée pour le moment.</p>
+    ) : (
+      <div class="space-y-12">
+        {[...byMonth.values()].map((monthEditions) => (
+          <section>
+            <div class="press-section-rule mb-2">
+              <div class="flex items-baseline justify-between gap-4 pt-3 pb-2">
+                <h2 class="font-serif text-xl font-medium text-ink sm:text-2xl">
+                  {formatMonth(monthEditions[0]!.date)}
+                </h2>
+                <span class="font-mono text-xs text-ink-muted tabular-nums">
+                  {monthEditions.length} {monthEditions.length > 1 ? 'numéros' : 'numéro'}
+                </span>
+              </div>
+            </div>
+
+            <div>
+              {monthEditions.map((edition) => (
+                <BriefingCard edition={edition} />
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    )
+  }
+</Layout>

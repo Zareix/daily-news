@@ -1,43 +1,52 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { getCollection } from 'astro:content';
+import { getAllEditions } from '../lib/collection';
 
-const entries = await getCollection('news');
+const editions = await getAllEditions();
 
 const sources = [
   { name: 'Le Monde', url: 'https://www.lemonde.fr/rss/une.xml', what: 'France, politique, international' },
-  { name: 'Google News FR', url: 'https://news.google.com/rss?hl=fr&gl=FR&ceid=FR:fr', what: 'agrégateur généraliste (redirections jamais citées)' },
-  { name: 'The Hacker News', url: 'https://feeds.feedburner.com/TheHackersNews', what: 'cybersécurité' },
-  { name: 'BleepingComputer', url: 'https://www.bleepingcomputer.com/feed/', what: 'cybersécurité, fuites de données' },
-  { name: 'Hacker News', url: 'https://hnrss.org/frontpage', what: 'code, tech, dev' },
+  { name: 'franceinfo', url: 'https://www.francetvinfo.fr/titres.rss', what: 'France généraliste et actualité chaude' },
+  { name: 'Le Figaro', url: 'https://www.lefigaro.fr/rss/figaro_actualites.xml', what: 'France, économie, international' },
+  { name: 'The Hacker News', url: 'https://feeds.feedburner.com/TheHackersNews', what: 'cybersécurité et vulnérabilités' },
+  { name: 'BleepingComputer', url: 'https://www.bleepingcomputer.com/feed/', what: 'cybersécurité, incidents et fuites de données' },
+  { name: 'Hacker News', url: 'https://hnrss.org/frontpage', what: 'code, ingénierie logicielle et tech' },
+  { name: 'Google News FR', url: 'https://news.google.com/rss?hl=fr&gl=FR&ceid=FR:fr', what: 'veille de titres uniquement (aucune redirection citée)' },
 ];
 ---
 
 <Layout
   title="À propos"
-  description="Comment ce briefing quotidien est produit : sources, fréquence et outillage."
+  description="Comment est fabriqué Le Briefing : sources, cadence et outillage."
+  wide={false}
 >
-  <h1 class="text-3xl font-bold tracking-tight">À propos</h1>
+  <header class="border-b border-rule pb-6">
+    <h1 class="font-serif text-3xl font-normal tracking-[-0.02em] text-ink sm:text-4xl">
+      À propos
+    </h1>
+    <p class="mt-2 font-mono text-xs text-ink-muted tabular-nums">
+      {editions.length} {editions.length > 1 ? 'numéros publiés' : 'numéro publié'} à ce jour
+    </p>
+  </header>
 
-  <div class="prose prose-slate mt-6 max-w-none dark:prose-invert">
+  <div class="prose mt-8 max-w-none">
     <p>
-      Ce site publie <strong>un briefing d'actualités par jour</strong> en français, structuré en
-      quatre rubriques : France, code &amp; informatique, cybersécurité &amp; fuites de données,
-      international. Chaque info tient en deux ou trois phrases et cite ses sources avec un lien
-      direct vers l'article — jamais de redirection d'agrégateur.
+      <strong>Le Briefing</strong> est une édition quotidienne personnelle en français : un sujet
+      développé à la Une, un condensé « En bref », quatre rubriques (France, International, Code
+      &amp; informatique, Cybersécurité &amp; fuites de données) et un encadré d'actions sécurité à
+      appliquer sans attendre. Chaque information renvoie vers sa source directe.
     </p>
 
     <h2>La fabrique</h2>
     <p>
-      Un cron tourne tous les matins sur mon <a href="https://hermes-agent.nousresearch.com/">Hermes</a> :
-      il récupère les flux RSS ci-dessous, rédige le briefing en markdown, le commit dans le dépôt
-      du site, puis m'envoie une notification iOS via Bark avec les points clés et le lien. Le build
-      et le déploiement se font ensuite sur Cloudflare Workers Builds, au commit.
+      Chaque matin à 9 h, un cron tourne sur Zhermex : un script collecte les flux RSS et leurs
+      vignettes, rédige l'édition en markdown, la valide puis la commit sur le dépôt du site avant
+      d'envoyer une notification mobile. Cloudflare Workers Builds reconstruit et déploie le site
+      statique à chaque commit.
     </p>
     <p>
-      Conséquence utile : <strong>chaque briefing est un fichier markdown versionné</strong>. Un
-      correctif se fait en éditant un fichier, l'historique est complet, et le site est du HTML
-      statique mis en cache au plus près des visiteurs.
+      Chaque numéro est un simple fichier markdown versionné, structuré pour rester lisible en
+      archive comme sur d'autres supports de lecture.
     </p>
 
     <h2>Sources</h2>
@@ -51,20 +60,16 @@ const sources = [
       }
     </ul>
 
-    <h2>Flux</h2>
+    <h2>Lecture et recherche</h2>
     <p>
-      <a href="/rss.xml">RSS</a> pour suivre le site depuis un lecteur, ou la recherche plein texte
-      (icône loupe de l'en-tête, ou <kbd>⌘ K</kbd>) pour fouiller l'archive.
+      Le <a href="/rss.xml">flux RSS</a> transporte les vingt dernières éditions en texte complet.
+      La recherche plein texte s'ouvre depuis l'en-tête ou au clavier avec <kbd>⌘K</kbd>.
     </p>
 
+    <h2>Outillage</h2>
     <p>
-    {entries.length} briefing{entries.length > 1 ? 's' : ''} publié{entries.length > 1 ? 's' : ''} à ce jour.
-    </p>
-
-    <h2>Stack</h2>
-    <p>
-      Astro (SSG), Tailwind CSS et son plugin typography, index Pagefind, servi par Cloudflare
-      Workers. Le contenu est écrit par un agent Hermes, révisable par un humain.
+      Astro en génération statique, Tailwind CSS v4, polices auto-hébergées (Newsreader, Inter et
+      JetBrains Mono), index Pagefind et hébergement Cloudflare Workers.
     </p>
   </div>
 </Layout>

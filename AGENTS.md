@@ -1,6 +1,6 @@
-# AGENTS.md — Daily News
+# AGENTS.md — Le Briefing
 
-Site statique Astro : le briefing d'actualités quotidien de **news.raphael-catarino.fr**.
+Site statique Astro : le journal d'actualités quotidien de **news.raphael-catarino.fr** (repo `daily-news`).
 Référence complète : [README.md](README.md).
 
 ## Development
@@ -28,16 +28,18 @@ raccourci ⌘ K / Ctrl+K) et s'appuie sur l'index **Pagefind** généré au buil
 
 ## Contenu
 
-Un briefing = `src/content/news/<YYYY-MM-DD>.md` (date ISO = source de vérité pour l'URL
+Un numéro = `src/content/news/<YYYY-MM-DD>.md` (date ISO = source de vérité pour l'URL
 `/briefing/<date>/` et le tri). Schéma Zod dans `src/content.config.ts` : `date` (requis),
-`title` (optionnel), `tlDr` (3–5 points), `tags` (kebab-case). Pas de `# H1` dans le corps ;
-le format complet est documenté dans le README.
+`title` (titre de la Une), `leadCategory` (optionnel), `tlDr` (3–5 points), `tags` (kebab-case).
+Parseur éditorial découplé dans `src/lib/edition.ts` (rétro-compatible avec les anciennes archives).
+Pas de `# H1` ni d'emojis dans les nouveaux numéros ; le format complet est documenté dans le README.
 
 ## Conventions
 
 - Tout le projet (code, commentaires, doc) est en français.
 - Tailwind v4 : le mode sombre suit uniquement `prefers-color-scheme` (variant `dark:` global),
-  sans classe `.dark` ni script. La couleur d'accent est `accent-*` (`src/styles/global.css`).
+  sans classe `.dark` ni script. La palette papier chaud (`paper`, `ink`, `rule`, `accent`) est
+  définie dans `src/styles/global.css`.
 - Polices via la Fonts API d'Astro (`<Font />` dans le layout), auto-hébergées — ne pas
   réintroduire Google Fonts ni `@fontsource`.
 - Le site est volontairement non indexé (robots.txt, `_headers`, meta robots) : ne rien ajouter

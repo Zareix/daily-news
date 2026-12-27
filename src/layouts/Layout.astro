@@ -1,29 +1,41 @@
 ---
 import { Font } from 'astro:assets';
 import '../styles/global.css';
-import { formatShort } from '../lib/dates';
+import { formatMasthead, formatShort } from '../lib/dates';
 
 interface Props {
   title?: string;
   description?: string;
+  editionDate?: string;
+  issueNumber?: number;
+  wide?: boolean;
+  indexable?: boolean;
 }
 
 const {
-  title = 'Daily News',
-  description = 'Briefing quotidien : France, code & informatique, cybersécurité, international. Généré chaque matin, chaque info sourcée.',
+  title = 'Le Briefing',
+  description = "L'édition du matin : France, international, code & informatique, cybersécurité. Chaque information sourcée.",
+  editionDate,
+  issueNumber,
+  wide = true,
+  indexable = true,
 } = Astro.props;
 
 const site = Astro.site ?? new URL('https://news.raphael-catarino.fr');
 const canonical = new URL(Astro.url.pathname, site);
-const fullTitle = title === 'Daily News' ? 'Daily News — briefing quotidien' : `${title} · Daily News`;
+const fullTitle = title === 'Le Briefing' ? 'Le Briefing — Édition du matin' : `${title} · Le Briefing`;
 
-// La page d'accueil (« Briefings ») n'est pas répétée ici : le logo y mène déjà.
-// « À propos » et le sélecteur de thème vivent dans le pied de page.
-// La recherche vit dans la modale Pagefind (icône loupe plus bas dans la nav).
-const nav: { href: string; label: string }[] = [{ href: '/tags/', label: 'Tags' }];
+const nav: { href: string; label: string }[] = [
+  { href: '/', label: 'Une' },
+  { href: '/archives/', label: 'Archives' },
+  { href: '/tags/', label: 'Tags' },
+  { href: '/about/', label: 'À propos' },
+];
 
 const current = Astro.url.pathname;
 const isActive = (href: string) => (href === '/' ? current === '/' : current.startsWith(href));
+const todayIso = new Date().toISOString().slice(0, 10);
+const dateline = formatMasthead(editionDate ?? todayIso);
 ---
 
 <!doctype html>
@@ -33,8 +45,6 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
 
-    {/* Polices auto-hébergées via la Fonts API : les fichiers sont servis depuis /_astro/fonts/.
-        Inter et Newsreader sont préchargées (visibles au-dessus de la ligne de flottaison), pas la mono. */}
     <Font cssVariable="--font-inter" preload />
     <Font cssVariable="--font-newsreader" preload />
     <Font cssVariable="--font-jetbrains-mono" />
@@ -48,81 +58,111 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
     <link
       rel="alternate"
       type="application/rss+xml"
-      title="Daily News"
+      title="Le Briefing"
       href={new URL('/rss.xml', site)}
     />
 
-    {/* Recherche : modale Pagefind (Component UI). L'index n'existe qu'après un build
-        (`pagefind --site dist`) ; en dev les deux fichiers 404 et la modale est simplement absente. */}
     <link rel="stylesheet" href="/pagefind/pagefind-component-ui.css" />
     <script is:inline src="/pagefind/pagefind-component-ui.js" type="module"></script>
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Daily News" />
+    <meta property="og:site_name" content="Le Briefing" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content="fr_FR" />
     <meta name="twitter:card" content="summary" />
   </head>
-  <body class="min-h-dvh">
+  <body class="min-h-dvh bg-paper text-ink">
     <a
       href="#contenu"
-      class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:rounded-md focus:bg-accent-600 focus:px-3 focus:py-2 focus:text-white"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-sm focus:text-white"
       >Aller au contenu</a
     >
 
-    <header
-      class="sticky top-0 z-20 border-b border-slate-200/70 bg-stone-50/70 backdrop-blur-md dark:border-slate-800/70 dark:bg-slate-950/70"
-    >
-      <div class="mx-auto flex max-w-4xl items-center gap-2 px-4 py-3 sm:gap-4 sm:px-6">
-        <a href="/" class="group flex shrink-0 items-baseline gap-2">
-          <span class="font-serif text-base font-semibold tracking-tight">Daily&nbsp;News</span>
-          <span
-            class="hidden text-xs text-slate-500 transition-colors group-hover:text-accent-600 sm:inline dark:text-slate-400"
-            >par Raphaël</span
-          >
-        </a>
+    <header class="bg-paper">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div
+          class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-b border-rule py-2.5 text-xs text-ink-muted"
+        >
+          <div class="flex items-center gap-2 font-mono tabular-nums">
+            <span>{dateline}</span>
+            {
+              issueNumber !== undefined && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span class="text-ink-secondary">N° {issueNumber}</span>
+                </>
+              )
+            }
+          </div>
 
-        <nav class="ml-auto flex shrink-0 items-center gap-0.5 text-sm sm:gap-1" aria-label="Navigation principale">
-          {
-            nav.map((item) => (
-              <a
-                href={item.href}
-                aria-current={isActive(item.href) ? 'page' : undefined}
-                class:list={[
-                  'rounded-md px-2 py-1.5 whitespace-nowrap transition-colors sm:px-2.5',
-                  isActive(item.href)
-                    ? 'bg-accent-50 font-medium text-accent-700 dark:bg-slate-900 dark:text-accent-400'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-stone-100',
-                ]}
+          <nav class="-ml-2.5 flex items-center gap-1 text-sm sm:ml-0" aria-label="Navigation principale">
+            {
+              nav.map((item) => (
+                <a
+                  href={item.href}
+                  aria-current={isActive(item.href) ? 'page' : undefined}
+                  class:list={[
+                    'rounded-md px-2.5 py-1 whitespace-nowrap transition-colors duration-150',
+                    isActive(item.href)
+                      ? 'bg-paper-raised font-medium text-ink'
+                      : 'text-ink-secondary hover:bg-paper-raised/60 hover:text-ink',
+                  ]}
+                >
+                  {item.label}
+                </a>
+              ))
+            }
+            <div class="pf-search-slot ml-1 flex items-center gap-1 border-l border-rule pl-2">
+              <pagefind-modal-trigger compact placeholder="Recherche"></pagefind-modal-trigger>
+              <kbd
+                class="hidden rounded border border-rule bg-paper-card px-1.5 py-0.5 font-mono text-[11px] leading-none text-ink-muted sm:inline-block"
+                aria-hidden="true"
+                >⌘K</kbd
               >
-                {item.label}
-              </a>
-            ))
-          }
-          <pagefind-modal-trigger compact placeholder="Recherche"></pagefind-modal-trigger>
-        </nav>
+            </div>
+          </nav>
+        </div>
 
+        <div class="py-4 text-center sm:py-5">
+          <a href="/" class="inline-block focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span
+              class="block font-serif text-4xl font-normal tracking-[-0.03em] text-ink sm:text-5xl"
+              >Le Briefing</span
+            >
+          </a>
+          <p class="mt-1.5 text-xs text-balance text-ink-muted sm:text-sm">
+            Édition du matin · France, international, code &amp; informatique, cybersécurité
+          </p>
+        </div>
+
+        <div class="press-double-rule" aria-hidden="true"></div>
       </div>
     </header>
 
-    <main id="contenu" data-pagefind-body class="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
+    <slot name="subnav" />
+
+    <main
+      id="contenu"
+      data-pagefind-body={indexable ? '' : undefined}
+      class:list={['mx-auto w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8', wide ? 'max-w-6xl' : 'max-w-3xl']}
+    >
       <slot />
     </main>
 
-    <footer class="mt-16 border-t border-slate-200 dark:border-slate-800">
+    <footer class="mt-16 border-t border-rule bg-paper">
       <div
-        class="mx-auto flex max-w-4xl flex-col gap-3 px-4 py-8 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:text-slate-400"
+        class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8"
       >
-        <p>Écrit par le cron Hermes, chaque matin.</p>
+        <p>Le Briefing · Compilé chaque matin à 9 h par Zhermex, chaque information sourcée.</p>
 
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <a class="underline decoration-dotted hover:text-accent-600" href="/about/">À propos</a>
-          <span aria-hidden="true">·</span>
-          <a class="underline decoration-dotted hover:text-accent-600" href="/rss.xml">RSS</a>
-          <span aria-hidden="true">·</span>
-          <span>{formatShort(new Date().toISOString().slice(0, 10))}</span>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <a class="transition-colors hover:text-accent" href="/archives/">Archives</a>
+          <a class="transition-colors hover:text-accent" href="/tags/">Tags</a>
+          <a class="transition-colors hover:text-accent" href="/about/">À propos</a>
+          <a class="transition-colors hover:text-accent" href="/rss.xml">Flux RSS</a>
+          <span class="font-mono tabular-nums">{formatShort(todayIso)}</span>
         </div>
       </div>
     </footer>
@@ -132,14 +172,14 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
       type="button"
       aria-label="Revenir en haut de la page"
       title="Revenir en haut de la page"
-      class="fixed right-4 bottom-4 z-30 flex size-10 cursor-pointer items-center justify-center rounded-full border border-slate-200/70 bg-stone-50/80 text-slate-600 shadow-md backdrop-blur-md transition-colors hover:text-accent-600 dark:border-slate-800/70 dark:bg-slate-950/80 dark:text-slate-400 dark:hover:text-accent-400 sm:right-6 sm:bottom-6"
+      class="fixed right-4 bottom-4 z-30 flex size-10 cursor-pointer items-center justify-center rounded-lg border border-rule bg-paper-card text-ink-secondary transition-colors duration-150 hover:border-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:right-6 sm:bottom-6"
     >
       <svg
         class="block size-4"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        stroke-width="2"
+        stroke-width="1.5"
         stroke-linecap="round"
         stroke-linejoin="round"
         aria-hidden="true"
@@ -151,7 +191,6 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
     <pagefind-modal></pagefind-modal>
 
     <script>
-      // Les liens sortants s'ouvrent dans un nouvel onglet.
       for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href^="http"]')) {
         if (link.hostname !== location.hostname) {
           link.target = '_blank';

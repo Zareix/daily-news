@@ -1,0 +1,488 @@
+---
+import { renderInlineHtml, type Article, type Edition } from '../lib/edition';
+
+interface Props {
+  edition: Edition;
+}
+
+const { edition } = Astro.props;
+const { lead, briefs, sections, actions, tags, readingMinutes } = edition;
+const hasLeadImage = Boolean(lead?.image);
+
+function splitSectionArticles(articles: Article[]): {
+  featured?: Article;
+  rest: Article[];
+} {
+  if (articles.length === 0) return { rest: [] };
+  const withImageIndex = articles.findIndex((article) => article.image !== undefined);
+  if (withImageIndex === 0) {
+    return { featured: articles[0], rest: articles.slice(1) };
+  }
+  if (withImageIndex > 0) {
+    const featured = articles[withImageIndex]!;
+    const rest = articles.filter((_, idx) => idx !== withImageIndex);
+    return { featured, rest };
+  }
+  return { rest: articles };
+}
+---
+
+<article class="space-y-12">
+  <section id="a-la-une" class="grid gap-8 lg:grid-cols-12 lg:gap-10">
+    {
+      lead && (
+        <div class="lg:col-span-8">
+          <p class="text-sm font-medium text-accent">
+            À la Une{lead.category ? ` · ${lead.category}` : ''}
+          </p>
+
+          <h1 class="mt-2 font-serif text-3xl font-normal leading-[1.08] tracking-[-0.02em] text-ink text-balance sm:text-[2.75rem]">
+            {lead.title}
+          </h1>
+
+          {lead.image && (
+            <figure class="mt-5">
+              <div class="aspect-video overflow-hidden rounded-[3px] border border-rule bg-paper-raised">
+                <img
+                  src={lead.image.url}
+                  alt={lead.image.alt}
+                  referrerpolicy="no-referrer"
+                  loading="eager"
+                  decoding="async"
+                  onerror="this.closest('figure')?.remove()"
+                  class="h-full w-full object-cover"
+                />
+              </div>
+              <figcaption class="mt-2 text-xs text-ink-muted">{lead.image.alt}</figcaption>
+            </figure>
+          )}
+
+          {lead.lead && (
+            <p
+              class="mt-5 text-lg leading-[1.55] font-normal text-ink"
+              set:html={renderInlineHtml(lead.lead)}
+            />
+          )}
+
+          {lead.paragraphs.length > 0 && (
+            <div class="mt-4 space-y-4 text-[15px] leading-[1.68] text-ink-secondary">
+              {lead.paragraphs.map((paragraph) => (
+                <p set:html={renderInlineHtml(paragraph)} />
+              ))}
+            </div>
+          )}
+
+          {lead.sources.length > 0 && (
+            <p class="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
+              <span>{lead.sources.length > 1 ? 'Sources :' : 'Source :'}</span>
+              {lead.sources.map((source, idx) => (
+                <>
+                  {idx > 0 && <span aria-hidden="true">·</span>}
+                  <a
+                    href={source.url}
+                    class="text-ink-secondary underline decoration-ink/25 underline-offset-3 transition-colors duration-150 hover:text-accent hover:decoration-accent"
+                  >
+                    {source.label}
+                  </a>
+                </>
+              ))}
+            </p>
+          )}
+
+          {(tags.length > 0 || readingMinutes > 0) && (
+            <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-rule pt-4">
+              <span class="font-mono text-xs text-ink-muted tabular-nums">
+                {readingMinutes} min de lecture
+              </span>
+              {tags.length > 0 && (
+                <>
+                  <span class="text-xs text-ink-muted" aria-hidden="true">·</span>
+                  <ul class="flex flex-wrap gap-1.5">
+                    {tags.map((tag) => (
+                      <li>
+                        <a
+                          href={`/tags/${tag}/`}
+                          class="inline-block rounded border border-rule bg-paper-card px-2 py-0.5 text-xs text-ink-secondary transition-colors duration-150 hover:border-ink-muted hover:text-ink"
+                        >
+                          #{tag}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          )}
+
+          {!hasLeadImage && actions.length > 0 && (
+            <div
+              id="a-appliquer"
+              class="mt-8 scroll-mt-16 rounded-[4px] border border-rule border-l-2 border-l-accent bg-paper-card p-5"
+            >
+              <div class="flex items-center gap-2">
+                <svg
+                  class="size-4 shrink-0 text-accent"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                  <path d="M12 8v4" />
+                  <path d="M12 16h.01" />
+                </svg>
+                <h2 class="font-serif text-lg font-medium text-ink">À appliquer sans attendre</h2>
+              </div>
+
+              <ol class="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                {actions.map((action, idx) => (
+                  <li class="flex gap-2.5 text-sm leading-relaxed text-ink-secondary">
+                    <span class="mt-0.5 w-4 shrink-0 font-mono text-xs text-accent tabular-nums">
+                      {idx + 1}.
+                    </span>
+                    <span>
+                      {action.title && (
+                        <strong class="font-medium text-ink">{action.title} : </strong>
+                      )}
+                      <span set:html={renderInlineHtml(action.text)} />
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+        </div>
+      )
+    }
+
+    <aside class="border-t border-rule pt-6 lg:col-span-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+      {
+        briefs.length > 0 && (
+          <div>
+            <h2 class="border-b border-rule pb-2 font-serif text-xl font-medium text-ink">
+              En bref
+            </h2>
+            <ul class="divide-y divide-rule-subtle">
+              {briefs.map((brief) => (
+                <li class="py-2.5 first:pt-3 last:pb-0">
+                  {brief.rubrique && (
+                    <span class="mb-0.5 block text-xs font-medium text-accent">
+                      {brief.rubrique}
+                    </span>
+                  )}
+                  <p
+                    class="text-sm leading-relaxed text-ink-secondary"
+                    set:html={renderInlineHtml(brief.text)}
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </aside>
+  </section>
+
+  {
+    hasLeadImage && actions.length > 0 && (
+      <section
+        id="a-appliquer"
+        class="scroll-mt-16 rounded-[4px] border border-rule border-l-2 border-l-accent bg-paper-card p-5"
+      >
+        <div class="flex items-center gap-2">
+          <svg
+            class="size-4 shrink-0 text-accent"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+            <path d="M12 8v4" />
+            <path d="M12 16h.01" />
+          </svg>
+          <h2 class="font-serif text-lg font-medium text-ink">À appliquer sans attendre</h2>
+        </div>
+
+        <ol class="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+          {actions.map((action, idx) => (
+            <li class="flex gap-2.5 text-sm leading-relaxed text-ink-secondary">
+              <span class="mt-0.5 w-4 shrink-0 font-mono text-xs text-accent tabular-nums">
+                {idx + 1}.
+              </span>
+              <span>
+                {action.title && <strong class="font-medium text-ink">{action.title} : </strong>}
+                <span set:html={renderInlineHtml(action.text)} />
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )
+  }
+
+  {
+    sections.map((section) => {
+      const { featured, rest } = splitSectionArticles(section.articles);
+      const isFiveTypo = !featured && section.articles.length === 5;
+      return (
+        <section id={section.id} class="scroll-mt-16">
+          <div class="press-section-rule mb-6">
+            <div class="flex items-baseline justify-between gap-4 pt-3 pb-2">
+              <h2 class="font-serif text-2xl font-normal tracking-[-0.015em] text-ink sm:text-3xl">
+                {section.title}
+              </h2>
+              <span class="shrink-0 font-mono text-xs text-ink-muted tabular-nums">
+                {section.articles.length} {section.articles.length > 1 ? 'sujets' : 'sujet'}
+              </span>
+            </div>
+          </div>
+
+          {featured ? (
+            <div class="grid gap-8 lg:grid-cols-12 lg:gap-10">
+              <article id={featured.id} class="lg:col-span-5">
+                {featured.image && (
+                  <figure class="mb-4">
+                    <div class="aspect-16/10 overflow-hidden rounded-[3px] border border-rule bg-paper-raised">
+                      <img
+                        src={featured.image.url}
+                        alt={featured.image.alt}
+                        referrerpolicy="no-referrer"
+                        loading="lazy"
+                        decoding="async"
+                        onerror="this.closest('figure')?.remove()"
+                        class="h-full w-full object-cover"
+                      />
+                    </div>
+                    <figcaption class="mt-1.5 text-xs text-ink-muted">
+                      {featured.image.alt}
+                    </figcaption>
+                  </figure>
+                )}
+
+                <h3 class="font-serif text-xl font-medium leading-[1.2] text-ink sm:text-2xl">
+                  {featured.title}
+                </h3>
+
+                <div class="mt-3 space-y-3 text-sm leading-[1.65] text-ink-secondary">
+                  {featured.paragraphs.map((p) => (
+                    <p set:html={renderInlineHtml(p)} />
+                  ))}
+                </div>
+
+                {featured.sources.length > 0 && (
+                  <p class="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
+                    <span>{featured.sources.length > 1 ? 'Sources :' : 'Source :'}</span>
+                    {featured.sources.map((source, idx) => (
+                      <>
+                        {idx > 0 && <span aria-hidden="true">·</span>}
+                        <a
+                          href={source.url}
+                          class="text-ink-secondary underline decoration-ink/25 underline-offset-3 transition-colors duration-150 hover:text-accent hover:decoration-accent"
+                        >
+                          {source.label}
+                        </a>
+                      </>
+                    ))}
+                  </p>
+                )}
+              </article>
+
+              {rest.length > 0 && (
+                <div
+                  class:list={[
+                    'border-t border-rule pt-6 lg:col-span-7 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8',
+                    rest.length <= 2
+                      ? 'divide-y divide-rule-subtle'
+                      : 'grid gap-x-6 gap-y-6 sm:grid-cols-2',
+                  ]}
+                >
+                  {rest.map((item, idx) => (
+                    <article
+                      id={item.id}
+                      class:list={[
+                        'flex flex-col',
+                        rest.length <= 2
+                          ? 'py-5 first:pt-0 last:pb-0'
+                          : 'border-b border-rule-subtle pb-5 last:border-b-0 sm:border-b-0 sm:pb-0',
+                        rest.length === 3 && idx === 2
+                          ? 'sm:col-span-2 sm:border-t sm:border-rule-subtle sm:pt-5'
+                          : '',
+                        rest.length >= 4 && idx >= 2
+                          ? 'sm:border-t sm:border-rule-subtle sm:pt-5'
+                          : '',
+                      ]}
+                    >
+                      {item.image && (
+                        <figure class="mb-3">
+                          <div class="aspect-16/10 overflow-hidden rounded-[3px] border border-rule bg-paper-raised">
+                            <img
+                              src={item.image.url}
+                              alt={item.image.alt}
+                              referrerpolicy="no-referrer"
+                              loading="lazy"
+                              decoding="async"
+                              onerror="this.closest('figure')?.remove()"
+                              class="h-full w-full object-cover"
+                            />
+                          </div>
+                        </figure>
+                      )}
+                      <h3 class="font-serif text-lg font-medium leading-[1.25] text-ink">
+                        {item.title}
+                      </h3>
+                      <div class="mt-2 space-y-2.5 text-sm leading-[1.62] text-ink-secondary">
+                        {item.paragraphs.map((p) => (
+                          <p set:html={renderInlineHtml(p)} />
+                        ))}
+                      </div>
+                      {item.sources.length > 0 && (
+                        <p class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
+                          {item.sources.map((source, sIdx) => (
+                            <>
+                              {sIdx > 0 && <span aria-hidden="true">·</span>}
+                              <a
+                                href={source.url}
+                                class="text-ink-secondary underline decoration-ink/25 underline-offset-3 transition-colors duration-150 hover:text-accent hover:decoration-accent"
+                              >
+                                {source.label}
+                              </a>
+                            </>
+                          ))}
+                        </p>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : isFiveTypo ? (
+            <div class="space-y-6">
+              <div class="grid gap-8 md:grid-cols-2">
+                {section.articles.slice(0, 2).map((item, idx) => (
+                  <article
+                    id={item.id}
+                    class:list={[
+                      idx === 1 ? 'border-t border-rule-subtle pt-6 md:border-t-0 md:border-l md:pt-0 md:pl-8' : '',
+                    ]}
+                  >
+                    <h3 class="font-serif text-xl font-medium leading-[1.22] text-ink">
+                      {item.title}
+                    </h3>
+                    <div class="mt-2.5 space-y-2.5 text-sm leading-[1.65] text-ink-secondary">
+                      {item.paragraphs.map((p) => (
+                        <p set:html={renderInlineHtml(p)} />
+                      ))}
+                    </div>
+                    {item.sources.length > 0 && (
+                      <p class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
+                        {item.sources.map((source, sIdx) => (
+                          <>
+                            {sIdx > 0 && <span aria-hidden="true">·</span>}
+                            <a
+                              href={source.url}
+                              class="text-ink-secondary underline decoration-ink/25 underline-offset-3 transition-colors duration-150 hover:text-accent hover:decoration-accent"
+                            >
+                              {source.label}
+                            </a>
+                          </>
+                        ))}
+                      </p>
+                    )}
+                  </article>
+                ))}
+              </div>
+
+              <div class="grid gap-8 border-t border-rule-subtle pt-6 md:grid-cols-3">
+                {section.articles.slice(2).map((item) => (
+                  <article
+                    id={item.id}
+                    class="border-b border-rule-subtle pb-5 last:border-b-0 md:border-b-0 md:pb-0"
+                  >
+                    <h3 class="font-serif text-lg font-medium leading-[1.25] text-ink">
+                      {item.title}
+                    </h3>
+                    <div class="mt-2 space-y-2.5 text-sm leading-[1.62] text-ink-secondary">
+                      {item.paragraphs.map((p) => (
+                        <p set:html={renderInlineHtml(p)} />
+                      ))}
+                    </div>
+                    {item.sources.length > 0 && (
+                      <p class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
+                        {item.sources.map((source, sIdx) => (
+                          <>
+                            {sIdx > 0 && <span aria-hidden="true">·</span>}
+                            <a
+                              href={source.url}
+                              class="text-ink-secondary underline decoration-ink/25 underline-offset-3 transition-colors duration-150 hover:text-accent hover:decoration-accent"
+                            >
+                              {source.label}
+                            </a>
+                          </>
+                        ))}
+                      </p>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div
+              class:list={[
+                'grid gap-x-8 gap-y-6',
+                section.articles.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2',
+              ]}
+            >
+              {section.articles.map((item, idx) => (
+                <article
+                  id={item.id}
+                  class:list={[
+                    'border-b border-rule-subtle pb-5 last:border-b-0 md:border-b-0 md:pb-0',
+                    section.articles.length === 4 && idx >= 2
+                      ? 'md:border-t md:border-rule-subtle md:pt-5'
+                      : '',
+                  ]}
+                >
+                  <h3
+                    class:list={[
+                      'font-serif font-medium leading-[1.24] text-ink',
+                      idx === 0 && section.articles.length !== 3 ? 'text-xl' : 'text-lg',
+                    ]}
+                  >
+                    {item.title}
+                  </h3>
+                  <div class="mt-2 space-y-2.5 text-sm leading-[1.62] text-ink-secondary">
+                    {item.paragraphs.map((p) => (
+                      <p set:html={renderInlineHtml(p)} />
+                    ))}
+                  </div>
+                  {item.sources.length > 0 && (
+                    <p class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
+                      {item.sources.map((source, sIdx) => (
+                        <>
+                          {sIdx > 0 && <span aria-hidden="true">·</span>}
+                          <a
+                            href={source.url}
+                            class="text-ink-secondary underline decoration-ink/25 underline-offset-3 transition-colors duration-150 hover:text-accent hover:decoration-accent"
+                          >
+                            {source.label}
+                          </a>
+                        </>
+                      ))}
+                    </p>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      );
+    })
+  }
+</article>

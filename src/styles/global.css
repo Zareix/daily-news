@@ -1,15 +1,62 @@
 @import "tailwindcss";
 @plugin '@tailwindcss/typography';
 
-/* Tailwind v4 : le mode sombre suit uniquement le réglage système (`prefers-color-scheme`).
-   Le variant est déclaré explicitement plutôt que laissé au défaut, pour que l'intention
-   reste lisible si Tailwind change son défaut. Plus de classe `.dark`, donc plus de script
-   anti-FOUC ni de bascule manuelle. */
 @custom-variant dark (@media (prefers-color-scheme: dark));
 
-/* Familles pointant vers les variables injectées par le composant `<Font />` du layout.
-   `inline` est indispensable : la valeur doit être résolue à l'exécution, pas recopiée
-   au moment de la compilation. Le repli couvre le cas d'une variable absente. */
+:root {
+  --paper: #f7f4ee;
+  --paper-card: #fdfbf7;
+  --paper-raised: #efe9df;
+  --ink: #1f1b16;
+  --ink-secondary: #5e554a;
+  --ink-muted: #756c60;
+  --rule: rgb(31 27 22 / 0.12);
+  --rule-subtle: rgb(31 27 22 / 0.08);
+  --rule-strong: rgb(31 27 22 / 0.68);
+  --accent: #b43427;
+  --accent-hover: #96291e;
+  --accent-tint: rgb(180 52 39 / 0.08);
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --pf-font: var(--font-inter, ui-sans-serif, system-ui, -apple-system, sans-serif);
+  --pf-text: var(--ink);
+  --pf-text-secondary: var(--ink-secondary);
+  --pf-text-muted: var(--ink-muted);
+  --pf-background: var(--paper-card);
+  --pf-border: var(--rule);
+  --pf-border-focus: var(--ink-muted);
+  --pf-skeleton: var(--paper-raised);
+  --pf-skeleton-shine: var(--paper);
+  --pf-hover: var(--paper-raised);
+  --pf-mark: var(--ink);
+  --pf-outline-focus: var(--accent);
+  --pf-modal-backdrop: rgb(31 27 22 / 0.48);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #161513;
+    --paper-card: #1c1a18;
+    --paper-raised: #262421;
+    --ink: #efe9de;
+    --ink-secondary: #b4ada2;
+    --ink-muted: #918a80;
+    --rule: rgb(239 233 222 / 0.1);
+    --rule-subtle: rgb(239 233 222 / 0.06);
+    --rule-strong: rgb(239 233 222 / 0.36);
+    --accent: #e06355;
+    --accent-hover: #ec7a6d;
+    --accent-tint: rgb(224 99 85 / 0.12);
+
+    --pf-modal-backdrop: rgb(0 0 0 / 0.68);
+    --pf-error-bg: #2a1816;
+    --pf-error-border: #5c2a24;
+    --pf-error-text: #f39a8f;
+    --pf-error-text-secondary: #e06355;
+  }
+}
+
+/* `inline` est indispensable : les variables --font-* sont injectées à l'exécution par <Font />. */
 @theme inline {
   --font-sans: var(--font-inter, ui-sans-serif, system-ui, -apple-system, sans-serif);
   --font-serif: var(--font-newsreader, ui-serif, Georgia, "Times New Roman", serif);
@@ -17,73 +64,84 @@
 }
 
 @theme {
-  --color-accent-50: oklch(0.97 0.02 250);
-  --color-accent-100: oklch(0.93 0.05 250);
-  --color-accent-200: oklch(0.87 0.08 250);
-  --color-accent-400: oklch(0.7 0.15 250);
-  --color-accent-500: oklch(0.62 0.17 250);
-  --color-accent-600: oklch(0.55 0.17 250);
-  --color-accent-700: oklch(0.47 0.15 250);
-  --color-accent-900: oklch(0.3 0.1 250);
+  --color-paper: var(--paper);
+  --color-paper-card: var(--paper-card);
+  --color-paper-raised: var(--paper-raised);
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-rule: var(--rule);
+  --color-rule-subtle: var(--rule-subtle);
+  --color-rule-strong: var(--rule-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-tint: var(--accent-tint);
 }
 
 html {
-  /* Champs de formulaire, barres de défilement et sélection suivent le système. */
   color-scheme: light dark;
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 4rem;
 }
 
 body {
-  @apply bg-stone-50 text-slate-900 antialiased dark:bg-black dark:text-stone-100;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Serif (Newsreader) réservé au titre du site (classe `font-serif` dans le layout) et aux h1.
-   Les titres de corps — h2/h3 du briefing, titres de cartes, encarts — restent en Inter. */
-h1 {
-  @apply font-serif;
+.press-double-rule {
+  border-top: 2px solid var(--rule-strong);
+  padding-top: 3px;
+  border-bottom: 1px solid var(--rule);
 }
 
-/* Le prose par défaut, ajusté à la palette du site. */
+.press-section-rule {
+  border-top: 2px solid var(--rule-strong);
+  box-shadow: inset 0 1px 0 0 transparent;
+}
+
+.press-section-rule::after {
+  content: "";
+  display: block;
+  height: 1px;
+  margin-top: 3px;
+  background-color: var(--rule);
+}
+
+.inline-code {
+  border-radius: 4px;
+  background-color: var(--paper-raised);
+  padding: 0.1em 0.35em;
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  color: var(--ink);
+}
+
 .prose {
-  --tw-prose-body: var(--color-slate-700);
-  --tw-prose-headings: var(--color-slate-900);
-  --tw-prose-links: var(--color-accent-600);
-  --tw-prose-bold: var(--color-slate-900);
-  --tw-prose-quotes: var(--color-slate-600);
-  --tw-prose-quote-borders: var(--color-accent-400);
-  --tw-prose-counters: var(--color-slate-500);
-  --tw-prose-bullets: var(--color-slate-400);
-  --tw-prose-hr: var(--color-slate-200);
-  --tw-prose-th-borders: var(--color-slate-300);
-  --tw-prose-td-borders: var(--color-slate-200);
+  --tw-prose-body: var(--ink-secondary);
+  --tw-prose-headings: var(--ink);
+  --tw-prose-links: var(--accent);
+  --tw-prose-bold: var(--ink);
+  --tw-prose-quotes: var(--ink-secondary);
+  --tw-prose-quote-borders: var(--accent);
+  --tw-prose-counters: var(--ink-muted);
+  --tw-prose-bullets: var(--ink-muted);
+  --tw-prose-hr: var(--rule);
+  --tw-prose-th-borders: var(--rule);
+  --tw-prose-td-borders: var(--rule-subtle);
+  --tw-prose-code: var(--ink);
 }
 
-@media (prefers-color-scheme: dark) {
-  .prose {
-    --tw-prose-body: var(--color-stone-300);
-    --tw-prose-headings: var(--color-stone-100);
-    --tw-prose-links: var(--color-accent-400);
-    --tw-prose-bold: var(--color-stone-100);
-    --tw-prose-quotes: var(--color-stone-300);
-    --tw-prose-hr: var(--color-slate-800);
-    --tw-prose-th-borders: var(--color-slate-700);
-    --tw-prose-td-borders: var(--color-slate-800);
-  }
+.prose :is(h2, h3) {
+  font-family: var(--font-serif);
+  font-weight: 500;
 }
 
-/* Les H2 du briefing sont les catégories : on les détache visuellement. */
-.briefing :is(h2) {
-  @apply mt-12 border-b border-slate-200 pb-2 text-2xl font-semibold tracking-tight dark:border-slate-800;
-}
-
-.briefing :is(h3) {
-  @apply mt-8 text-lg font-semibold;
-}
-
-/* Le brief est dense : on resserre légèrement l'interlignage du prose par défaut. */
-.briefing :is(p, li) {
-  @apply leading-relaxed;
+.prose a {
+  text-decoration-color: rgb(180 52 39 / 0.35);
+  text-underline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -99,11 +157,11 @@ h1 {
 #retour-haut {
   opacity: 0;
   visibility: hidden;
-  transform: translateY(0.5rem);
+  transform: translateY(8px);
   transition:
-    opacity 0.2s ease-out,
-    transform 0.2s ease-out,
-    visibility 0s linear 0.2s;
+    opacity 180ms var(--ease-editorial),
+    transform 180ms var(--ease-editorial),
+    visibility 0s linear 180ms;
 }
 
 #retour-haut[data-visible] {
@@ -111,65 +169,33 @@ h1 {
   visibility: visible;
   transform: none;
   transition:
-    opacity 0.2s ease-out,
-    transform 0.2s ease-out,
+    opacity 180ms var(--ease-editorial),
+    transform 180ms var(--ease-editorial),
     visibility 0s;
 }
 
-/* Modale de recherche Pagefind (Component UI) : ses composants appliquent `all: initial`
-   sur leur hôte, seules les variables CSS les traversent. La modale ne détecte pas
-   `prefers-color-scheme` d'elle-même : on lui applique la même palette que le site,
-   y compris en sombre. */
-:root {
-  --pf-font: var(--font-inter, ui-sans-serif, system-ui, -apple-system, sans-serif);
-  --pf-text: var(--color-slate-900);
-  --pf-text-secondary: var(--color-slate-600);
-  --pf-text-muted: var(--color-slate-500);
-  --pf-background: var(--color-white);
-  --pf-border: var(--color-slate-200);
-  --pf-border-focus: var(--color-slate-400);
-  --pf-skeleton: var(--color-slate-100);
-  --pf-skeleton-shine: var(--color-slate-50);
-  --pf-hover: var(--color-slate-100);
-  --pf-mark: var(--color-slate-900);
-  --pf-outline-focus: var(--color-accent-600);
-  --pf-modal-backdrop: rgb(0 0 0 / 0.5);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --pf-text: var(--color-stone-100);
-    --pf-text-secondary: var(--color-slate-300);
-    --pf-text-muted: var(--color-slate-400);
-    --pf-background: var(--color-slate-900);
-    --pf-border: var(--color-slate-800);
-    --pf-border-focus: var(--color-slate-600);
-    --pf-skeleton: var(--color-slate-800);
-    --pf-skeleton-shine: var(--color-slate-700);
-    --pf-hover: var(--color-slate-800);
-    --pf-mark: var(--color-stone-100);
-    --pf-outline-focus: var(--color-accent-400);
-    --pf-modal-backdrop: rgb(0 0 0 / 0.65);
-    --pf-error-bg: #2a1a1a;
-    --pf-error-border: #5c2828;
-    --pf-error-text: #f87171;
-    --pf-error-text-secondary: #ef4444;
-  }
-}
-
-/* Dans la nav, le déclencheur est une icône nue qui s'encadre à l'accent au survol,
-   comme les liens voisins changent de fond. */
 nav pagefind-modal-trigger {
-  --pf-input-height: 30px;
+  --pf-input-height: 32px;
   --pf-background: transparent;
   --pf-border: transparent;
-  --pf-border-focus: var(--color-accent-600);
-  --pf-text-muted: var(--color-slate-600);
+  --pf-border-focus: var(--accent);
+  --pf-text-muted: var(--ink-muted);
 }
 
-@media (prefers-color-scheme: dark) {
-  nav pagefind-modal-trigger {
-    --pf-border-focus: var(--color-accent-400);
-    --pf-text-muted: var(--color-slate-400);
+.pf-search-slot:has(pagefind-modal-trigger:not(:defined)) {
+  display: none;
+}
+
+.subnav-scroll {
+  scrollbar-width: none;
+}
+
+.subnav-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .subnav-scroll {
+    mask-image: linear-gradient(to right, #000 88%, transparent 100%);
   }
 }

@@ -1,43 +1,45 @@
 ---
-import { getCollection, type CollectionEntry } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import BriefingCard from '../../components/BriefingCard.astro';
-import { byDateDesc } from '../../lib/dates';
+import { getAllEditions } from '../../lib/collection';
+import type { Edition } from '../../lib/edition';
 
 export async function getStaticPaths() {
-  const entries = await getCollection('news');
+  const editions = await getAllEditions();
 
-  const grouped = new Map<string, CollectionEntry<'news'>[]>();
-  for (const entry of entries) {
-    for (const tag of entry.data.tags) {
+  const grouped = new Map<string, Edition[]>();
+  for (const edition of editions) {
+    for (const tag of edition.tags) {
       const bucket = grouped.get(tag) ?? [];
-      bucket.push(entry);
+      bucket.push(edition);
       grouped.set(tag, bucket);
     }
   }
 
-  return [...grouped.entries()].map(([tag, tagEntries]) => ({
+  return [...grouped.entries()].map(([tag, tagEditions]) => ({
     params: { tag },
-    props: { tag, entries: tagEntries.sort((a, b) => byDateDesc(a.data.date, b.data.date)) },
+    props: { tag, editions: tagEditions },
   }));
-};
+}
 
-const { tag, entries } = Astro.props as { tag: string; entries: CollectionEntry<'news'>[] };
+const { tag, editions } = Astro.props as { tag: string; editions: Edition[] };
 ---
 
-<Layout title={`#${tag}`} description={`Briefings étiquetés #${tag}.`}>
-  <nav class="mb-6 text-sm text-slate-500 dark:text-slate-400" aria-label="Fil d'Ariane">
-    <a href="/tags/" class="hover:text-accent-600 dark:hover:text-accent-400">Tags</a>
+<Layout title={`#${tag}`} description={`Numéros classés #${tag}.`} indexable={false}>
+  <nav class="mb-4 text-xs text-ink-muted" aria-label="Fil d'Ariane">
+    <a href="/tags/" class="transition-colors hover:text-accent">Tags</a>
     <span aria-hidden="true"> / </span>
-    <span class="text-slate-700 dark:text-slate-300">#{tag}</span>
+    <span class="text-ink-secondary">#{tag}</span>
   </nav>
 
-  <h1 class="text-3xl font-bold tracking-tight">#{tag}</h1>
-  <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
-    {entries.length} briefing{entries.length > 1 ? 's' : ''}.
-  </p>
+  <header class="border-b border-rule pb-4">
+    <h1 class="font-serif text-3xl font-normal tracking-[-0.02em] text-ink sm:text-4xl">#{tag}</h1>
+    <p class="mt-2 font-mono text-xs text-ink-muted tabular-nums">
+      {editions.length} {editions.length > 1 ? 'numéros' : 'numéro'}
+    </p>
+  </header>
 
-  <div class="mt-8 space-y-3">
-    {entries.map((entry) => <BriefingCard entry={entry} />)}
+  <div>
+    {editions.map((edition) => <BriefingCard edition={edition} />)}
   </div>
 </Layout>

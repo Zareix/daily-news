@@ -1,0 +1,43 @@
+---
+import type { Edition } from '../lib/edition';
+
+interface Props {
+  edition: Edition;
+}
+
+const { edition } = Astro.props;
+
+const links = [
+  ...(edition.lead ? [{ id: 'a-la-une', label: 'À la Une' }] : []),
+  ...edition.sections.map((section) => ({ id: section.id, label: section.shortTitle })),
+  ...(edition.actions.length > 0 ? [{ id: 'a-appliquer', label: 'À appliquer' }] : []),
+];
+---
+
+<nav
+  aria-label="Rubriques de l'édition"
+  class="sticky top-0 z-20 border-b border-rule bg-paper"
+>
+  <div
+    class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:px-8"
+  >
+    <ul class="subnav-scroll -ml-2 flex items-center gap-0.5 overflow-x-auto pr-6 text-[13px] sm:-ml-2.5 sm:gap-1 sm:pr-0 sm:text-sm">
+      {
+        links.map((link) => (
+          <li class="shrink-0">
+            <a
+              href={`#${link.id}`}
+              class="inline-block rounded-md px-2 py-1 text-ink-secondary transition-colors duration-150 hover:bg-paper-raised hover:text-ink sm:px-2.5"
+            >
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="hidden shrink-0 font-mono text-xs text-ink-muted tabular-nums md:block">
+      N° {edition.issueNumber} · {edition.readingMinutes} min de lecture
+    </p>
+  </div>
+</nav>
