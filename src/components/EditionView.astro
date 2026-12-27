@@ -59,13 +59,13 @@ function splitSectionArticles(articles: Article[]): {
 
           {lead.lead && (
             <p
-              class="mt-5 text-lg leading-[1.55] font-normal text-ink"
+              class="editorial-copy mt-5 text-lg leading-[1.55] font-normal text-ink"
               set:html={renderInlineHtml(lead.lead)}
             />
           )}
 
           {lead.paragraphs.length > 0 && (
-            <div class="mt-4 space-y-4 text-[15px] leading-[1.68] text-ink-secondary">
+            <div class="editorial-copy mt-4 space-y-4 text-[15px] leading-[1.68] text-ink-secondary">
               {lead.paragraphs.map((paragraph) => (
                 <p set:html={renderInlineHtml(paragraph)} />
               ))}
@@ -143,7 +143,7 @@ function splitSectionArticles(articles: Article[]): {
                     <span class="mt-0.5 w-4 shrink-0 font-mono text-xs text-accent tabular-nums">
                       {idx + 1}.
                     </span>
-                    <span>
+                    <span class="editorial-copy">
                       {action.title && (
                         <strong class="font-medium text-ink">{action.title} : </strong>
                       )}
@@ -174,7 +174,7 @@ function splitSectionArticles(articles: Article[]): {
                     </span>
                   )}
                   <p
-                    class="text-sm leading-relaxed text-ink-secondary"
+                    class="editorial-copy text-sm leading-relaxed text-ink-secondary"
                     set:html={renderInlineHtml(brief.text)}
                   />
                 </li>
@@ -216,7 +216,7 @@ function splitSectionArticles(articles: Article[]): {
               <span class="mt-0.5 w-4 shrink-0 font-mono text-xs text-accent tabular-nums">
                 {idx + 1}.
               </span>
-              <span>
+              <span class="editorial-copy">
                 {action.title && <strong class="font-medium text-ink">{action.title} : </strong>}
                 <span set:html={renderInlineHtml(action.text)} />
               </span>
@@ -270,7 +270,7 @@ function splitSectionArticles(articles: Article[]): {
                   {featured.title}
                 </h3>
 
-                <div class="mt-3 space-y-3 text-sm leading-[1.65] text-ink-secondary">
+                <div class="editorial-copy mt-3 space-y-3 text-sm leading-[1.65] text-ink-secondary">
                   {featured.paragraphs.map((p) => (
                     <p set:html={renderInlineHtml(p)} />
                   ))}
@@ -337,7 +337,7 @@ function splitSectionArticles(articles: Article[]): {
                       <h3 class="font-serif text-lg font-medium leading-[1.25] text-ink">
                         {item.title}
                       </h3>
-                      <div class="mt-2 space-y-2.5 text-sm leading-[1.62] text-ink-secondary">
+                      <div class="editorial-copy mt-2 space-y-2.5 text-sm leading-[1.62] text-ink-secondary">
                         {item.paragraphs.map((p) => (
                           <p set:html={renderInlineHtml(p)} />
                         ))}
@@ -375,7 +375,7 @@ function splitSectionArticles(articles: Article[]): {
                     <h3 class="font-serif text-xl font-medium leading-[1.22] text-ink">
                       {item.title}
                     </h3>
-                    <div class="mt-2.5 space-y-2.5 text-sm leading-[1.65] text-ink-secondary">
+                    <div class="editorial-copy mt-2.5 space-y-2.5 text-sm leading-[1.65] text-ink-secondary">
                       {item.paragraphs.map((p) => (
                         <p set:html={renderInlineHtml(p)} />
                       ))}
@@ -408,7 +408,7 @@ function splitSectionArticles(articles: Article[]): {
                     <h3 class="font-serif text-lg font-medium leading-[1.25] text-ink">
                       {item.title}
                     </h3>
-                    <div class="mt-2 space-y-2.5 text-sm leading-[1.62] text-ink-secondary">
+                    <div class="editorial-copy mt-2 space-y-2.5 text-sm leading-[1.62] text-ink-secondary">
                       {item.paragraphs.map((p) => (
                         <p set:html={renderInlineHtml(p)} />
                       ))}
@@ -457,7 +457,7 @@ function splitSectionArticles(articles: Article[]): {
                   >
                     {item.title}
                   </h3>
-                  <div class="mt-2 space-y-2.5 text-sm leading-[1.62] text-ink-secondary">
+                  <div class="editorial-copy mt-2 space-y-2.5 text-sm leading-[1.62] text-ink-secondary">
                     {item.paragraphs.map((p) => (
                       <p set:html={renderInlineHtml(p)} />
                     ))}

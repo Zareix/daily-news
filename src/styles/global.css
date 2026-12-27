@@ -134,6 +134,13 @@ body {
   --tw-prose-code: var(--ink);
 }
 
+.editorial-copy,
+.prose p {
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
 .prose :is(h2, h3) {
   font-family: var(--font-serif);
   font-weight: 500;
